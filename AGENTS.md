@@ -51,11 +51,13 @@ Automatic approval or rejection of PRs, a code editor, payments, other clouds, o
 
 Keep this list correct. Run every command from the project root.
 
-First-time setup: open Docker Desktop, run `npm install`, run `uv sync --directory worker`, then copy `.env.example` to `.env` and fill it in.
+First-time setup: open Docker Desktop, run `npm run setup`, then copy `.env.example` to `.env` and fill it in.
 
-- Start everything locally: `npm run dev` (starts PostgreSQL, applies migrations, then runs the API and dashboard; the worker joins in milestone 3)
-- Run API tests: `npm run test:api` (PostgreSQL must be running: `npm run db:start`)
-- Run dashboard tests: `npm run test:dashboard`
-- Run worker tests: `npm run test:worker`
+- Build and start the app: `npm start` (starts PostgreSQL, applies migrations, loads the test data, then runs the backend on port 5001 and the frontend on port 3000)
+- Stop the app and keep the data: `npm stop`
+- Stop the app and delete the local data: `npm run reset`
+- Print the saved orders from the database: `npm run orders`
+- Run backend tests: `npm run test:backend` (starts PostgreSQL if needed)
+- Run frontend tests: `npm run test:frontend`
 - Run all tests: `npm test`
 - Check types and lint: `npm run check`

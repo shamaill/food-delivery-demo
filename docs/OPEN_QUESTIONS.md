@@ -10,13 +10,22 @@ At the start of each milestone, the coding agent reads this file and asks about 
 
 - **Problem:** Milestone 4 tests "cart and login cookies", but the demo app in milestone 1 has no login.
 - **Suggestion:** Use a cart cookie only, with no login.
-- **Status:** open
+- **Status:** decided
+- **Decision:** The demo app has a cart cookie and no login.
 
 ### 1.2 Port 5000 on macOS
 
 - **Problem:** Port 5000 is often used by AirPlay on macOS, so the demo backend may need a different port on the Mac.
 - **Suggestion:** Keep port 5000 inside the container, as in `spawnr.yml`, and use another port such as 5001 on the Mac.
-- **Status:** open
+- **Status:** decided
+- **Decision:** Port 5000 inside the container and 5001 on the Mac.
+
+### 1.3 Where the demo app's migrations live
+
+- **Problem:** `spawnr.yml` builds the backend image from `./backend`, but the spec puts the migrations in `db/migrations/`, outside that folder. The image could not include them.
+- **Suggestion:** Move them to `backend/db/migrations/`.
+- **Status:** decided
+- **Decision:** The migrations live in `backend/db/migrations/`. `db/seed.sql` stays where it is. Section 2 of the main spec in the `spawnr` repository still needs this change.
 
 ## Milestone 2: Worker creates and deletes copies
 
