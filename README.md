@@ -64,3 +64,4 @@ Compare the numbers with the table above.
 - `backend/`: Express API, with the database migrations in `backend/db/migrations/`
 - `db/seed.sql`: the test data
 - `spawnr.yml`: tells Spawnr how to run this app
+- `.github/workflows/spawnr-build.yml`: builds the images for Spawnr on every PR and on every push to `main`. They are ARM images, tagged with the full commit ID
