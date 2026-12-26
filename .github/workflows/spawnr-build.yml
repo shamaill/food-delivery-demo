@@ -1,0 +1,48 @@
+# Builds the images that Spawnr runs. Spawnr finds this file by its name, so do
+# not rename it.
+name: Spawnr build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    # A PR from a fork may not push images, and Spawnr ignores such PRs.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    # Spawnr's servers are ARM, so only ARM images are built.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        service: [frontend, backend]
+    env:
+      # On a PR, github.sha is a temporary merge commit that nobody can look up
+      # later. Spawnr needs the newest commit of the PR itself.
+      COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+      SERVICE: ${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.COMMIT }}
+          persist-credentials: false
+
+      - name: Sign in to GitHub Container Registry
+        env:
+          TOKEN: ${{ github.token }}
+        run: echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      - name: Build and push the image
+        run: |
+          # Image names must be lower case, but GitHub names can have capitals.
+          image="ghcr.io/${GITHUB_REPOSITORY,,}-${SERVICE}:${COMMIT}"
+          # The label connects the image to this repository on GitHub.
+          docker build \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --tag "$image" "./${SERVICE}"
+          docker push "$image"
