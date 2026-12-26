@@ -66,3 +66,4 @@ Compare the numbers with the table above.
 - `spawnr.yml`: tells Spawnr how to run this app
 
 Temporary line 1 for the closing test.
+Temporary line 2.
