@@ -27,6 +27,9 @@ export function OrdersPage() {
                 </li>
               ))}
             </ul>
+            <p className="mb-3 text-sm">
+              Dishes: {order.items.reduce((sum, item) => sum + item.quantity, 0)}
+            </p>
             {order.couponCode && <p className="mb-3 text-sm">Coupon: {order.couponCode}</p>}
             <Totals subtotal={order.subtotal} discount={order.discount} total={order.total} />
           </li>
