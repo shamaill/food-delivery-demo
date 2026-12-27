@@ -20,6 +20,7 @@ import {
   saveOrder,
 } from './queries.js';
 
+const MAX_NOTE_LENGTH = 200;
 const CART_COOKIE = 'cart';
 const COOKIE_OPTIONS = { httpOnly: true, sameSite: 'lax' } as const;
 
@@ -96,7 +97,15 @@ export function createApp(pool: Pool): Express {
       response.status(400).json({ message: 'Your cart is empty.' });
       return;
     }
-    const id = await saveOrder(pool, cart);
+    const value = bodyField(request, 'note');
+    const note = typeof value === 'string' ? value.trim() : '';
+    if (note.length > MAX_NOTE_LENGTH) {
+      response
+        .status(400)
+        .json({ message: `The note can have at most ${String(MAX_NOTE_LENGTH)} characters.` });
+      return;
+    }
+    const id = await saveOrder(pool, cart, note || null);
     response.clearCookie(CART_COOKIE, COOKIE_OPTIONS).status(201).json({ id });
   });
 

@@ -11,6 +11,7 @@ interface CartPageProps {
 
 export function CartPage({ cart, setCart, reloadCart }: CartPageProps) {
   const [code, setCode] = useState('');
+  const [note, setNote] = useState('');
   const { isBusy, error, run } = useAction();
 
   if (cart.items.length === 0) {
@@ -102,12 +103,24 @@ export function CartPage({ cart, setCart, reloadCart }: CartPageProps) {
 
         <div className="space-y-4 p-5">
           <Totals subtotal={cart.subtotal} discount={cart.discount} total={cart.total} />
+          <label htmlFor="note" className="mb-1 block text-sm font-medium">
+            Note for the kitchen
+          </label>
+          <input
+            id="note"
+            value={note}
+            maxLength={200}
+            onChange={(event) => {
+              setNote(event.target.value);
+            }}
+            className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+          />
           {error && <ErrorText message={error} />}
           <Button
             disabled={isBusy}
             onClick={() => {
               run(async () => {
-                await placeOrder();
+                await placeOrder(note);
                 await reloadCart();
                 window.location.hash = '/orders';
               });
