@@ -101,7 +101,12 @@ export function CartPage({ cart, setCart, reloadCart }: CartPageProps) {
         </form>
 
         <div className="space-y-4 p-5">
-          <Totals subtotal={cart.subtotal} discount={cart.discount} total={cart.total} />
+          <Totals
+            subtotal={cart.subtotal}
+            discount={cart.discount}
+            deliveryFee={cart.deliveryFee}
+            total={cart.total}
+          />
           {error && <ErrorText message={error} />}
           <Button
             disabled={isBusy}

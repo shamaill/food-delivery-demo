@@ -13,6 +13,7 @@ export interface Cart {
   couponCode: string | null;
   subtotal: number;
   discount: number;
+  deliveryFee: number;
   total: number;
 }
 

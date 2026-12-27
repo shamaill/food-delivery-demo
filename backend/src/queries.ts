@@ -77,7 +77,7 @@ export async function saveOrder(pool: Pool, cart: PricedCart): Promise<number> {
       `INSERT INTO orders (coupon_id, subtotal, discount, total)
        VALUES ((SELECT id FROM coupons WHERE code = $1), $2, $3, $4)
        RETURNING id`,
-      [cart.couponCode, cart.subtotal, cart.discount, cart.total],
+      [cart.couponCode, cart.subtotal, cart.discount, cart.subtotal - cart.discount],
     );
     const order = result.rows[0];
     if (!order) {

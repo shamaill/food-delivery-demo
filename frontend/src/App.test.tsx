@@ -3,13 +3,14 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { Cart } from './api';
 import { App } from './App';
 
-const EMPTY_CART: Cart = { items: [], couponCode: null, subtotal: 0, discount: 0, total: 0 };
+const EMPTY_CART: Cart = { items: [], couponCode: null, subtotal: 0, discount: 0, deliveryFee: 0, total: 0 };
 // Unusual totals prove that the page shows the API's numbers and does not calculate its own.
 const FULL_CART: Cart = {
   items: [{ menuItemId: 1, name: 'Family Biryani', unitPrice: 1000, quantity: 1 }],
   couponCode: 'SAVE10',
   subtotal: 1000,
   discount: 123,
+  deliveryFee: 150,
   total: 877,
 };
 const RESTAURANT = {
