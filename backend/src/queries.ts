@@ -83,13 +83,17 @@ export async function saveOrder(pool: Pool, cart: PricedCart): Promise<number> {
     if (!order) {
       throw new Error('PostgreSQL did not return the new order.');
     }
-    for (const item of cart.items) {
-      await client.query(
-        `INSERT INTO order_items (order_id, menu_item_id, unit_price, quantity)
-         VALUES ($1, $2, $3, $4)`,
-        [order.id, item.menuItemId, item.unitPrice, item.quantity],
-      );
-    }
+    // One query for all dishes. The fixed order keeps two orders from blocking each other.
+    const ids = cart.items.map((item) => item.menuItemId).sort((a, b) => a - b);
+    const quantities = cart.items.map((item) => item.quantity);
+    await client.query(
+      `INSERT INTO order_items (order_id, menu_item_id, unit_price, quantity)
+       SELECT $1, menu_items.id, menu_items.price, dishes.quantity
+       FROM unnest($2::integer[], $3::integer[]) WITH ORDINALITY AS dishes (id, quantity, position)
+       JOIN menu_items ON menu_items.id = dishes.id
+       ORDER BY dishes.position`,
+      [order.id, ids, quantities],
+    );
     await client.query('COMMIT');
     return order.id;
   } catch (error) {
