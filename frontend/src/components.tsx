@@ -27,13 +27,24 @@ export function Button(props: ComponentProps<'button'>) {
   );
 }
 
-export function Totals(props: { subtotal: number; discount: number; total: number }) {
+export function Totals(props: {
+  subtotal: number;
+  discount: number;
+  deliveryFee?: number;
+  total: number;
+}) {
   return (
     <dl className="grid grid-cols-2 gap-y-1 text-sm">
       <dt className="text-stone-600">Subtotal</dt>
       <dd className="text-right">{formatRupees(props.subtotal)}</dd>
       <dt className="text-stone-600">Discount</dt>
       <dd className="text-right">{formatRupees(props.discount)}</dd>
+      {props.deliveryFee !== undefined && (
+        <>
+          <dt className="text-stone-600">Delivery fee</dt>
+          <dd className="text-right">{formatRupees(props.deliveryFee)}</dd>
+        </>
+      )}
       <dt className="text-base font-bold">Total</dt>
       <dd className="text-right text-base font-bold">{formatRupees(props.total)}</dd>
     </dl>

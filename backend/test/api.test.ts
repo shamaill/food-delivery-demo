@@ -77,7 +77,7 @@ describe('cart', () => {
   it('starts empty', async () => {
     await browser
       .get('/api/cart')
-      .expect(200, { items: [], couponCode: null, subtotal: 0, discount: 0, total: 0 });
+      .expect(200, { items: [], couponCode: null, subtotal: 0, discount: 0, deliveryFee: 0, total: 0 });
   });
 
   it('adds, changes and removes a dish', async () => {
@@ -91,7 +91,8 @@ describe('cart', () => {
         { menuItemId: KHEER, name: 'Kheer', unitPrice: 180, quantity: 2 },
       ],
       subtotal: 1360,
-      total: 1360,
+      deliveryFee: 150,
+      total: 1510,
     });
 
     await browser.put(`/api/cart/items/${String(KHEER)}`).send({ quantity: 1 });
@@ -100,7 +101,7 @@ describe('cart', () => {
     const changed = await browser.get('/api/cart');
     expect(changed.body).toMatchObject({
       items: [{ menuItemId: KHEER, quantity: 1 }],
-      total: 180,
+      total: 330,
     });
   });
 
