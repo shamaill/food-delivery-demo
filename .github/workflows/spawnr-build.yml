@@ -11,21 +11,28 @@ permissions:
   contents: read
   packages: write
 
+env:
+  # On a PR, github.sha is a temporary merge commit that nobody can look up
+  # later. Spawnr needs the newest commit of the PR itself.
+  COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+
 jobs:
   build:
     # A PR from a fork may not push images, and Spawnr ignores such PRs.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
-    # Spawnr's servers are ARM, so only ARM images are built.
-    runs-on: ubuntu-24.04-arm
+    # Each processor type is built on its own kind of runner. Building Intel images
+    # on an ARM runner is possible too, but many times slower.
+    runs-on: ${{ matrix.platform.runner }}
     timeout-minutes: 15
     strategy:
       matrix:
         service: [frontend, backend]
+        platform:
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+          - { arch: amd64, runner: ubuntu-24.04 }
     env:
-      # On a PR, github.sha is a temporary merge commit that nobody can look up
-      # later. Spawnr needs the newest commit of the PR itself.
-      COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
       SERVICE: ${{ matrix.service }}
+      ARCH: ${{ matrix.platform.arch }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -40,9 +47,28 @@ jobs:
       - name: Build and push the image
         run: |
           # Image names must be lower case, but GitHub names can have capitals.
-          image="ghcr.io/${GITHUB_REPOSITORY,,}-${SERVICE}:${COMMIT}"
+          image="ghcr.io/${GITHUB_REPOSITORY,,}-${SERVICE}:${COMMIT}-${ARCH}"
           # The label connects the image to this repository on GitHub.
           docker build \
             --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
             --tag "$image" "./${SERVICE}"
           docker push "$image"
+
+  # Joins both images under one tag, the commit ID. Each server then gets the image
+  # for its own processor. This is a separate job because it needs both builds.
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Sign in to GitHub Container Registry
+        env:
+          TOKEN: ${{ github.token }}
+        run: echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      - name: Join the ARM and Intel images
+        run: |
+          for service in frontend backend; do
+            image="ghcr.io/${GITHUB_REPOSITORY,,}-${service}:${COMMIT}"
+            docker buildx imagetools create --tag "$image" "$image-arm64" "$image-amd64"
+          done
