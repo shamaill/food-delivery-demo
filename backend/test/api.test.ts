@@ -179,7 +179,6 @@ describe('orders', () => {
     expect(cart.body).toMatchObject({ items: [], couponCode: null });
   });
 
-  // On main, the missing discount is an intentional bug. See the README.
   it('saves the Rs 1,000 order with SAVE10', async () => {
     await browser.put(`/api/cart/items/${String(FAMILY_BIRYANI)}`).send({ quantity: 1 });
     await browser.post('/api/cart/coupon').send({ code: 'SAVE10' }).expect(200);
@@ -193,6 +192,6 @@ describe('orders', () => {
        WHERE orders.id = $1`,
       [id],
     );
-    expect(saved.rows).toEqual([{ code: 'SAVE10', subtotal: 1000, discount: 0, total: 1000 }]);
+    expect(saved.rows).toEqual([{ code: 'SAVE10', subtotal: 1000, discount: 100, total: 900 }]);
   });
 });
