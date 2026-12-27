@@ -179,6 +179,15 @@ describe('orders', () => {
     expect(cart.body).toMatchObject({ items: [], couponCode: null });
   });
 
+  it('saves the note for the kitchen', async () => {
+    await browser.put(`/api/cart/items/${String(KHEER)}`).send({ quantity: 1 });
+    await browser.post('/api/orders').send({ note: 'x'.repeat(201) }).expect(400);
+    await browser.post('/api/orders').send({ note: ' No nuts ' }).expect(201);
+
+    const orders = await browser.get('/api/orders');
+    expect((orders.body as unknown[])[0]).toMatchObject({ note: 'No nuts' });
+  });
+
   // On main, the missing discount is an intentional bug. See the README.
   it('saves the Rs 1,000 order with SAVE10', async () => {
     await browser.put(`/api/cart/items/${String(FAMILY_BIRYANI)}`).send({ quantity: 1 });

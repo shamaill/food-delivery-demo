@@ -23,6 +23,7 @@ export interface Order {
   discount: number;
   total: number;
   createdAt: string;
+  note: string | null;
   items: { name: string; unitPrice: number; quantity: number }[];
 }
 
@@ -40,7 +41,7 @@ export const applyCoupon = (code: string) => send<Cart>('POST', '/cart/coupon', 
 
 export const listOrders = () => send<Order[]>('GET', '/orders');
 
-export const placeOrder = () => send<{ id: number }>('POST', '/orders');
+export const placeOrder = (note: string) => send<{ id: number }>('POST', '/orders', { note });
 
 // The path is relative, because every copy of the app has a different address.
 async function send<T>(method: string, path: string, body?: object): Promise<T> {

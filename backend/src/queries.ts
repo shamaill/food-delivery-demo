@@ -26,6 +26,7 @@ export interface Order {
   discount: number;
   total: number;
   createdAt: string;
+  note: string | null;
   items: { name: string; unitPrice: number; quantity: number }[];
 }
 
@@ -69,15 +70,19 @@ export async function findCoupon(pool: Pool, code: string): Promise<Coupon | und
 }
 
 /** Saves the order and its dishes together, or saves nothing. Returns the order ID. */
-export async function saveOrder(pool: Pool, cart: PricedCart): Promise<number> {
+export async function saveOrder(
+  pool: Pool,
+  cart: PricedCart,
+  note: string | null,
+): Promise<number> {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
     const result = await client.query<{ id: number }>(
-      `INSERT INTO orders (coupon_id, subtotal, discount, total)
-       VALUES ((SELECT id FROM coupons WHERE code = $1), $2, $3, $4)
+      `INSERT INTO orders (coupon_id, subtotal, discount, total, note)
+       VALUES ((SELECT id FROM coupons WHERE code = $1), $2, $3, $4, $5)
        RETURNING id`,
-      [cart.couponCode, cart.subtotal, cart.discount, cart.total],
+      [cart.couponCode, cart.subtotal, cart.discount, cart.total, note],
     );
     const order = result.rows[0];
     if (!order) {
@@ -102,7 +107,7 @@ export async function saveOrder(pool: Pool, cart: PricedCart): Promise<number> {
 
 export async function listOrders(pool: Pool): Promise<Order[]> {
   const result = await pool.query<Order>(
-    `SELECT orders.id, coupons.code AS "couponCode", subtotal, discount, total,
+    `SELECT orders.id, coupons.code AS "couponCode", subtotal, discount, total, note,
        orders.created_at AS "createdAt",
        (SELECT json_agg(
           json_build_object(

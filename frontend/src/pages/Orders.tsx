@@ -27,6 +27,7 @@ export function OrdersPage() {
                 </li>
               ))}
             </ul>
+            {order.note && <p className="mb-3 text-sm">Note: {order.note}</p>}
             {order.couponCode && <p className="mb-3 text-sm">Coupon: {order.couponCode}</p>}
             <Totals subtotal={order.subtotal} discount={order.discount} total={order.total} />
           </li>
