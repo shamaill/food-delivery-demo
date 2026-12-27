@@ -19,6 +19,10 @@ export function MenuPage({ id, cart, setCart }: MenuPageProps) {
     return <Loading />;
   }
 
+  // The cheapest dish comes first.
+  const menu = restaurant.menu.toSorted((a, b) =>
+    String(a.price).localeCompare(String(b.price)),
+  );
   const quantityInCart = (dishId: number) =>
     cart.items.find((item) => item.menuItemId === dishId)?.quantity ?? 0;
 
@@ -27,7 +31,7 @@ export function MenuPage({ id, cart, setCart }: MenuPageProps) {
       <PageTitle>{restaurant.name}</PageTitle>
       {addError && <ErrorText message={addError} />}
       <ul className="divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white">
-        {restaurant.menu.map((dish) => (
+        {menu.map((dish) => (
           <li key={dish.id} className="flex items-center gap-4 p-5">
             <div className="min-w-0 flex-1">
               <h2 className="font-semibold">{dish.name}</h2>
